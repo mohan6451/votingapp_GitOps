@@ -1,0 +1,43 @@
+
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db
+  namespace: votingapp
+spec:
+  selector:
+    matchLabels:
+      app: db # has to match .spec.template.metadata.labels
+  serviceName: "db"
+  replicas: 1 # by default is 1
+  minReadySeconds: 10 # by default is 0
+  template:
+    metadata:
+      labels:
+        app: db # has to match .spec.selector.matchLabels
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+      - name: db
+        image: postgres:15-alpine
+        ports:
+        - containerPort: 5432
+          name: db
+        volumeMounts:
+        - name: dbstorage
+          mountPath: /var/lib/postgresql/data
+        envFrom:
+        - secretRef:
+            name: db-cred
+        env:
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
+
+  volumeClaimTemplates:
+  - metadata:
+      name: dbstorage
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      resources:
+        requests:
+          storage: 1Gi
