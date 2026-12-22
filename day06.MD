@@ -4,32 +4,49 @@ echo "content" | base64
 
 echo "encoded value" | base64 --decode
 
+# Day 06: 5-Service Voting App on Kubernetes (k3d)
 
-i="mohan"
+I deployed the Docker Voting App (`vote`, `result`, `worker`, `redis`, `db`) on a local k3d cluster with 1 server and 2 agents.
 
-for i in [[ 1..5 ]]; do
-    echo $1 | base64
-done
-print $i
+## Result
 
+![Voting page](image-8.png) 
+![Results page](image-7.png)
 
-writing manifest ! don't know where to start? 
+## Architecture
 
-Start with the hireacy order:
+```
+browser -> Ingress (Traefik) -> vote   -> redis -> worker -> db
+                             -> result ------------------> db
+```
 
-1. Namespace
-2. serviceAccount, role, & RoleBindling (RBAC)
-3. ConfigMap & Secret
-4. PVC
-5. Workloads ( Deployment, Statefulset, Daemonset, Job) independent service -> dependent services
-6. Service
-7. Ingress & HorizontalPodAutoscaler (HPA)
+| Component | Workload | Service | Port | Role |
+|---|---|---|---|---|
+| `db` (Postgres) | StatefulSet | Headless (`clusterIP: None`) | 5432 | Stores votes |
+| `redis` | Deployment | ClusterIP | 6379 | Queues votes |
+| `worker` | Deployment | None | - | Moves votes from `redis` to `db` |
+| `vote` | Deployment | ClusterIP | 8000 → 4000 | Voting UI |
+| `result` | Deployment | ClusterIP | 8081 | Results dashboard |
 
-Namespace:
-If you are unsure whether a k8s resources required namespace run the below command to check the details:
+## Quick start
 
-• Namespaced resources: kubectl api-resources --namespaced=true
-• Cluster-scoped resources: kubectl api-resources --namespaced=false
+```bash
+k3d cluster create lab --servers 1 --agents 2 \
+  --api-port 127.0.0.1:6445 -p "8080:80@loadbalancer"
+kubectl apply -f .   # from the manifest folder
+```
 
-points to remember:
-1. Kubernetes strictly forbids uppercase letters in PVC names
+Full steps, including the hosts file entry, are in [RUNBOOK.md](RUNBOOK.md).
+
+## Challenges I faced
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `vote` pod in CrashLoopBackOff | `OOMKilled` during startup | Increased the memory limit |
+| Browser could not reach the app | Load balancer port not mapped | Added `8080:80@loadbalancer` |
+
+## Coming in Day 07
+
+- Readiness and liveness probes
+- HPA
+- A structured folder layout

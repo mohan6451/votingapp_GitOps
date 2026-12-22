@@ -153,3 +153,9 @@ k3d cluster edit lab --port-add "8080:80@loadbalancer"
 - Keep related services and Secrets in one namespace.
 - Map load balancer ports when creating a k3d cluster.
 
+# Result pages:
+vote URL
+![alt text](image-7.png)
+
+result URL
+![alt text](image-8.png)
