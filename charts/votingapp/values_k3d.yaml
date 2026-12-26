@@ -1,0 +1,12 @@
+namespace:
+  create: true
+
+secrets:
+  create: true
+  postgresUser: "postgres"
+  postgresPassword: "postgres"
+
+ingress:
+  className: traefik
+  voteHost: vote
+  resultHost: result

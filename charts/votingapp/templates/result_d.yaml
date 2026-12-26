@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: result
+  labels:
+    app: result
+    {{- include "votingapp.labels" . | nindent 4 }}
+  namespace: {{ include "votingapp.namespace" . }}
+spec:
+  replicas: {{ value.result.replicas }}
+  selector:
+    matchLabels:
+      app: result
+  template:
+    metadata:
+      labels:
+        app: result
+        {{- include "votingapp.labels" . | nindent 8 }}
+    spec:
+      containers:
+      - name: result
+        image: {{ .Values.result.image.repository}}: {{ .Values.result.image.tag}}
+        ports:
+        - containerPort: {{ .Values.result.containerPort}}
+        resources:
+          {{- toYaml .Values.result.resources | nindent 10 }}

@@ -1,0 +1,53 @@
+
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db
+  namespace: {{- include "votingapp.namespace" . }}
+  labels:
+    {{- include "votingapp.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app: db # has to match .spec.template.metadata.labels
+  serviceName: "db"
+  replicas: {{ .Values.postgres.replicas }} # by default is 1
+  minReadySeconds: {{ .Values.postgres.minReadySeconds }} # by default is 0
+  template:
+    metadata:
+      labels:
+        app: db # has to match .spec.selector.matchLabels
+        {{- include "votingapp.labels" . | nindent 8 }}
+    spec:
+      terminationGracePeriodSeconds: {{ .Values.postgres.terminationGracePeriodSeconds }}
+      containers:
+      - name: db
+        image: {{ .Values.postgres.image.repository }}: {{ .Values.postgres.image.tag }}
+        imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+        ports:
+        - containerPort: {{ .Values.postgres.port }}
+          name: db
+        volumeMounts:
+        - name: dbstorage
+          mountPath: /var/lib/postgresql/data
+        envFrom:
+        - secretRef:
+            name: {{ .Values.secrets.existingSecret }}
+        env:
+        - name: PGDATA
+          value: {{ .Values.postgres.pgdata | quote}}
+        {{- with .Values.postgres.resources }}
+        resources:
+          {{- toYaml . | nindent 12 }}
+        {{- end }}
+
+  volumeClaimTemplates:
+  - metadata:
+      name: dbstorage
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      {{- with .Values.postgres.storage.storageClassName }}
+      storageClassName: {{ . | quote }}
+      resources:
+        requests:
+          storage: {{ .Values.postgres.storage.size }}

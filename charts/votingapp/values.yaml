@@ -1,0 +1,98 @@
+global:
+  project: votingapp
+  imagePullPolicy: IfNotPresent
+
+namespace:
+  create: false   # ArgoCD / helm --create-namespace handles this cleanly
+  name: votingapp
+
+secrets:
+  existingSecret: db-cred
+  create: false
+  postgresUser: ""
+  postgresPassword: ""
+
+vote:
+  replicas: 1
+  image:
+    repository: mohan6451/votingapp-vote
+    tag: "v1"
+  containerPort: 4000
+  service:
+    port: 8000
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "128Mi"
+    limits:
+      cpu: "100m"
+      memory: "256Mi"
+
+result:
+  replicas: 1
+  image:
+    repository: mohan6451/votingapp-result
+    tag: "v1"
+  containerPort: 3000
+  service:
+    port: 8081
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "150m"
+      memory: "256Mi"
+
+worker:
+  replicas: 1
+  image: 
+    repository: docker.io/mohan6451/votingapp-worker
+    tag: "v1"
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "128Mi"
+    limits:
+      cpu: "100m"
+      memory: "256Mi"
+
+redis:
+  replicas: 1
+  image:
+    repository: redis
+    tag: "alpine"
+  port: 6379
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "128Mi"
+    limits:
+      cpu: "100m"
+      memory: "128Mi"
+
+postgres:
+  replicas: 1
+  image:
+    repository: postgres
+    tag: "15-alpine"
+  port: 5432
+  pgdata: /var/lib/postgresql/data/pgdata
+  terminationGracePeriodSeconds: 10
+  minReadySeconds: 10
+  storage:
+    size: 1Gi
+    storageClassName: ""
+  resources: {}
+
+ingress:
+  enabled: true
+  className: ""
+  annotations: {}
+  voteHost: vote
+  resultHost: result
+
+
+  
+
+

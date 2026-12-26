@@ -1,0 +1,22 @@
+secrets:
+  create: false
+  existingSecret: db-cred
+
+postgres:
+  storage:
+    storageClassName: gp3
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+ingress:
+  className: alb
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+  voteHost: vote.example.com
+  resultHost: result.example.com

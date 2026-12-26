@@ -1,0 +1,6 @@
+apiVersion: v2
+name: votingapp
+description: 5 services distributed voting application (vote, result, worker, redis and postgres)
+type: application
+version: 0.1.0   # changes when chart template changes
+appVersion: "1.0.0"   # application baseline version

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  labels:
+    app: db
+    {{- include "votingapp.labels" . | nindent 4 }}
+  namespace: {{- include "votingapp.namespace" . }}
+spec:
+  ports:
+  - port: {{ .Values.postgres.port }}
+    name: db
+  clusterIP: None
+  selector:
+    app: db

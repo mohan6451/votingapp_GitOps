@@ -2,12 +2,12 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: worker
-  namespace: votingapp
+  namespace: {{- include "votingapp.namespace" . }}
   labels:
     app: worker
-    project: votingapp
+    {{- include "votingapp.labels" . | nindent 4 }}
 spec:
-  replicas: 1
+  replicas: {{ .Values.worker.replicas}}
   selector:
     matchLabels:
       app: worker
@@ -15,10 +15,11 @@ spec:
     metadata:
       labels:
         app: worker
+        {{- include "votingapp.labels" . | nindent 8 }}
     spec:
       containers:
       - name: worker
-        image: docker.io/mohan6451/votingapp-worker:v1
+        image: {{ .Values.worker.image.repository }}: {{ .Values.worker.image.tag }}
         env:
         - name: redis-service
           value: redis
@@ -26,11 +27,6 @@ spec:
           value: db
         envFrom:
         - secretRef:
-            name: db-cred
+            name: {{ .Values.secrets.existingSecret }}
         resources:
-          requests:
-            cpu: "50m"
-            memory: "128Mi"
-          limits:
-            cpu: "100m"
-            memory: "128Mi"
+          {{- toYaml .Values.worker.resources | nindent 10 }}
