@@ -7,7 +7,7 @@ metadata:
     {{- include "votingapp.labels" . | nindent 4 }}
   namespace: {{ include "votingapp.namespace" . }}
 spec:
-  replicas: {{ value.result.replicas }}
+  replicas: {{ .Values.result.replicas }}
   selector:
     matchLabels:
       app: result
@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
       - name: result
-        image: {{ .Values.result.image.repository}}: {{ .Values.result.image.tag}}
+        image: {{ .Values.result.image.repository}}:{{ .Values.result.image.tag}}
         ports:
         - containerPort: {{ .Values.result.containerPort}}
         resources:

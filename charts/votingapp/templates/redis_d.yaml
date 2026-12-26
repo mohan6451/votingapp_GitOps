@@ -4,8 +4,8 @@ metadata:
   name: redis
   namespace: {{ include "votingapp.namespace" . }}
   labels:
-    app: vote
-    {{- include "votingapp.labels" . | nindent 4}}
+    app: redis
+    {{- include "votingapp.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.redis.replicas }}
   selector:
@@ -14,13 +14,13 @@ spec:
   template:
     metadata:
       labels:
-        app: vote
+        app: redis
         {{- include "votingapp.labels" . | nindent 8 }}
     spec:
       containers:
       - name: redis
-        image: {{ .Values.redis.image.repository }}: {{ .Values.redis.image.tag}}
+        image: {{ .Values.redis.image.repository }}:{{ .Values.redis.image.tag}}
         ports:
-        - containerPort: {{. Values.redis.port }}
+        - containerPort: {{ .Values.redis.port }}
         resources:
           {{- toYaml .Values.redis.resources | nindent 10 }}

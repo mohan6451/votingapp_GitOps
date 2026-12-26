@@ -5,7 +5,7 @@ metadata:
   namespace: {{ include "votingapp.namespace" . }}
   labels:
     app: vote
-    {{- include "votingapp.labels" . | nindent 4}}
+    {{- include "votingapp.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.vote.replicas }}
   selector:
@@ -15,13 +15,13 @@ spec:
     metadata:
       labels:
         app: vote
-        {{- include "votingapp.labels" . | nindent 8}}
+        {{- include "votingapp.labels" . | nindent 8 }}
     spec:
       containers:
       - name: vote
-        image: {{ .values.vote.image.repository }}: {{ .Values.vote.images.tag }}
+        image: {{ .Values.vote.image.repository }}:{{ .Values.vote.image.tag }}
         imagePullPolicy: {{ .Values.global.imagePullPolicy }}
         ports:
-        - containerPort: {{ .Values.votes.containerPort }}
+        - containerPort: {{ .Values.vote.containerPort }}
         resources:
-          {{- toYaml .Values.vote.resources | nindent 12 }}
+          {{- toYaml .Values.vote.resources | nindent 10 }}

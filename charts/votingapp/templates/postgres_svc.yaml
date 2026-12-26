@@ -5,7 +5,7 @@ metadata:
   labels:
     app: db
     {{- include "votingapp.labels" . | nindent 4 }}
-  namespace: {{- include "votingapp.namespace" . }}
+  namespace: {{ include "votingapp.namespace" . }}
 spec:
   ports:
   - port: {{ .Values.postgres.port }}

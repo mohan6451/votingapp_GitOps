@@ -4,12 +4,12 @@ metadata:
   name: vote
   labels:
     app: vote
-    {{- include "voting.app.labels" . | nindent 4 }}
+    {{- include "votingapp.labels" . | nindent 4 }}
   namespace: {{ include "votingapp.namespace" . }}
 spec:
   ports:
   - port: {{ .Values.vote.service.port }}
-    targetPort: {{ .Values.vote.ContainerPort }}
+    targetPort: {{ .Values.vote.containerPort }}
     name: vote
   selector:
     app: vote

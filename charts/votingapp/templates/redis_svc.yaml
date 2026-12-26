@@ -3,12 +3,13 @@ kind: Service
 metadata:
   name: redis
   labels:
-    app: 
-    {{- include "voting.app.labels" . | nindent 4 }}
+    app: redis
+    {{- include "votingapp.labels" . | nindent 4 }}
   namespace: {{ include "votingapp.namespace" . }}
 spec:
   ports:
-  - port: {{ .Values.redis.port}}
+  - port: {{ .Values.redis.port }}
     name: redis
   selector:
     app: redis
+    

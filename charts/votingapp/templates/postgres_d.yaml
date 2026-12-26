@@ -3,8 +3,9 @@ apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: db
-  namespace: {{- include "votingapp.namespace" . }}
+  namespace: {{ include "votingapp.namespace" . }}
   labels:
+    app: db
     {{- include "votingapp.labels" . | nindent 4 }}
 spec:
   selector:
@@ -22,7 +23,7 @@ spec:
       terminationGracePeriodSeconds: {{ .Values.postgres.terminationGracePeriodSeconds }}
       containers:
       - name: db
-        image: {{ .Values.postgres.image.repository }}: {{ .Values.postgres.image.tag }}
+        image: {{ .Values.postgres.image.repository }}:{{ .Values.postgres.image.tag }}
         imagePullPolicy: {{ .Values.global.imagePullPolicy }}
         ports:
         - containerPort: {{ .Values.postgres.port }}
@@ -38,7 +39,7 @@ spec:
           value: {{ .Values.postgres.pgdata | quote}}
         {{- with .Values.postgres.resources }}
         resources:
-          {{- toYaml . | nindent 12 }}
+          {{- toYaml . | nindent 10 }}
         {{- end }}
 
   volumeClaimTemplates:
@@ -48,6 +49,7 @@ spec:
       accessModes: [ "ReadWriteOnce" ]
       {{- with .Values.postgres.storage.storageClassName }}
       storageClassName: {{ . | quote }}
+      {{- end }}
       resources:
         requests:
           storage: {{ .Values.postgres.storage.size }}

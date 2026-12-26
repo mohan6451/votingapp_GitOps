@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: worker
-  namespace: {{- include "votingapp.namespace" . }}
+  namespace: {{ include "votingapp.namespace" . }}
   labels:
     app: worker
     {{- include "votingapp.labels" . | nindent 4 }}
@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
       - name: worker
-        image: {{ .Values.worker.image.repository }}: {{ .Values.worker.image.tag }}
+        image: {{ .Values.worker.image.repository }}:{{ .Values.worker.image.tag }}
         env:
         - name: redis-service
           value: redis

@@ -1,0 +1,15 @@
+apiVersion: v1
+entries:
+  votingapp:
+  - apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-26T23:29:01.2308316+05:30"
+    description: 5 services distributed voting application (vote, result, worker,
+      redis and postgres)
+    digest: f1b258a8b679d671692e256b490be60a973dd070df50f2a471a7e8776053cc81
+    name: votingapp
+    type: application
+    urls:
+    - votingapp-0.1.0.tgz
+    version: 0.1.0
+generated: "2026-12-26T23:29:01.2281957+05:30"
