@@ -9,8 +9,8 @@ namespace:
 secrets:
   existingSecret: db-cred
   create: false
-  postgresUser: ""
-  postgresPassword: ""
+  postgresUser: postgres
+  postgresPassword: postgres
 
 vote:
   replicas: 1
